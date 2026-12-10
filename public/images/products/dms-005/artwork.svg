@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 240 240" width="960" height="960">
+  <rect x="-20" y="-20" width="240" height="240" fill="#0d100d"/>
+  
+    <g fill="none" stroke="#E9EDE2" stroke-width="4">
+      <path d="M100 14 L186 100 L100 186 L14 100 Z"/>
+      <path d="M100 48 L152 100 L100 152 L48 100 Z" stroke="#A3D044"/>
+      <path d="M100 14 L100 186 M14 100 L186 100" stroke-opacity="0.35" stroke-width="2"/>
+    </g>
+    <text x="100" y="108" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="900" font-size="24" fill="#E9EDE2">26</text>
+</svg>

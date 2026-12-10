@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 240 240" width="960" height="960">
+  <rect x="-20" y="-20" width="240" height="240" fill="#0d100d"/>
+  
+    <text x="100" y="78" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="900" font-size="54" fill="#E9EDE2" letter-spacing="-1">NOT</text>
+    <text x="100" y="132" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="900" font-size="54" fill="#E9EDE2" letter-spacing="-1">READY</text>
+    <rect x="22" y="146" width="156" height="6" fill="#A3D044"/>
+    <text x="100" y="178" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#E9EDE2" opacity="0.6" letter-spacing="4">THE WORLD IS NOT</text>
+</svg>

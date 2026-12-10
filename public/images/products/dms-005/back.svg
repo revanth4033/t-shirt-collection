@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" width="800" height="960">
+  <defs>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1e1a"/>
+      <stop offset="0.55" stop-color="#0d100d"/>
+      <stop offset="1" stop-color="#070807"/>
+    </linearGradient>
+    <clipPath id="body"><path d="M155 40 Q200 54 245 40 L320 62 L382 140 L342 174 L318 152 L320 452 L80 452 L82 152 L58 174 L18 140 L80 62 Z"/></clipPath>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <radialGradient id="sheen" cx="0.42" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M155 40 Q200 54 245 40 L320 62 L382 140 L342 174 L318 152 L320 452 L80 452 L82 152 L58 174 L18 140 L80 62 Z" fill="url(#fold)" stroke="#262c26" stroke-width="1.2"/>
+  <g clip-path="url(#body)">
+    <rect x="0" y="0" width="400" height="480" fill="url(#sheen)"/>
+    <g filter="url(#soft)" fill="none">
+      <path d="M128 170 Q140 300 124 452" stroke="#ffffff" stroke-opacity="0.035" stroke-width="22"/>
+      <path d="M286 200 Q270 320 284 452" stroke="#000000" stroke-opacity="0.35" stroke-width="26"/>
+    </g>
+    <g transform="translate(110 132) scale(0.9)">
+    <g fill="none" stroke="#E9EDE2" stroke-width="4">
+      <path d="M100 14 L186 100 L100 186 L14 100 Z"/>
+      <path d="M100 48 L152 100 L100 152 L48 100 Z" stroke="#A3D044"/>
+      <path d="M100 14 L100 186 M14 100 L186 100" stroke-opacity="0.35" stroke-width="2"/>
+    </g>
+    <text x="100" y="108" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="900" font-size="24" fill="#E9EDE2">26</text></g>
+    <text x="200" y="98" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" letter-spacing="3" fill="#E9EDE2" opacity="0.55">DMS-005</text>
+  </g>
+  <path d="M155 40 Q200 54 245 40" fill="none" stroke="#1d221d" stroke-width="9" stroke-linecap="round"/>
+</svg>

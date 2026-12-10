@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Doomsday Drop
 
-## Getting Started
+A cinematic showcase site for a limited T-shirt drop, with WhatsApp ordering and a Supabase-backed admin area. Full requirements: [`PRD.md`](./PRD.md).
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in the Supabase values and ADMIN_EMAIL
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Other scripts: `npm run lint`, `npx tsc --noEmit`, `npm run build && npm start`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | Page |
+|---|---|
+| `/` | Homepage |
+| `/collection` | Every published design |
+| `/products/[slug]` | Product detail, prerendered for each published product |
+| `/admin` | Admin sign in |
+| `/admin/dashboard` | Admin overview: live product counts, recent updates, quick actions |
+| `/admin/products` | Product list with search, filters, publish, feature, preview, delete |
+| `/admin/products/new`, `/admin/products/[id]/edit` | Product form with image uploads |
+| `/admin/products/[id]/preview` | Product rendered with the website's components (drafts too) |
+| `/admin/content` | Homepage content: hero, featured, about, ordering steps, footer |
+| `/admin/settings` | WhatsApp, Instagram, product defaults, website information |
+| `POST /admin/logout` | Sign out |
 
-## Learn More
+## Admin access
 
-To learn more about Next.js, take a look at the following resources:
+Admin sign-in uses Supabase Auth: see [`docs/admin-setup.md`](./docs/admin-setup.md). The CMS tables, security rules and image bucket: see [`docs/cms-setup.md`](./docs/cms-setup.md).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Scope |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Public |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public (protected by RLS) |
+| `ADMIN_EMAIL` | Server only |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Structure
 
-## Deploy on Vercel
+```text
+src/
+├── app/
+│   ├── (public)/        public site: layout, homepage, collection/, products/[slug]/
+│   ├── admin/           sign in (page.tsx, actions.ts), logout/route.ts, (protected)/dashboard
+│   ├── layout.tsx       root html, fonts, metadata, motion settings
+│   ├── not-found.tsx    branded 404
+│   ├── robots.ts        indexing rules (/admin disallowed)
+│   └── globals.css      design tokens (@theme) and global styles
+├── components/
+│   ├── admin/           login form, admin shell and nav, sign-out button
+│   ├── home/            homepage sections
+│   ├── layout/          site header, footer
+│   ├── motion/          motion provider, scroll reveal
+│   ├── products/        card, grid, gallery, size selector, order panel
+│   └── ui/              button link, section heading, breadcrumbs, empty and 404 states
+├── config/              site navigation and URL (site.ts), admin navigation (admin.ts)
+├── data/fallback-content.ts  fallback copy, used only for fields missing in the CMS
+├── lib/
+│   ├── auth/admin.ts    server-side admin authorization (the only place access is decided)
+│   ├── data/            public data access: Supabase, cached and tagged (see docs/cms-setup.md)
+│   ├── supabase/        browser, server, proxy and public (session-less) clients; config
+│   ├── product-guard.ts real 404s for unknown/draft product URLs (used by proxy.ts)
+│   ├── format.ts        price and size formatting
+│   ├── product-images.ts  ordered, labelled gallery images for a product
+│   ├── motion.ts        animation timing tokens
+│   └── whatsapp.ts      WhatsApp contact link
+├── types/               Product, SiteSettings, HomepageContent, Collection
+└── proxy.ts             /admin session handling; /products/<slug> 404 check
+supabase/
+├── migrations/          SQL migrations (admin_profiles; CMS schema, RLS and storage)
+└── setup/               one-time SQL (register the administrator; seed CMS content)
+public/images/products/<code>/   placeholder front, back and artwork images
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Public pages read data only through `src/lib/data/*`, which queries Supabase as an anonymous visitor (RLS: published products only) and caches results until the CMS changes them.
