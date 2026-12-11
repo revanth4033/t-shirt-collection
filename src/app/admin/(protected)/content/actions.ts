@@ -17,7 +17,7 @@ import {
 } from "@/lib/admin/validation";
 import { CACHE_TAGS } from "@/lib/data/cache-tags";
 import { SITE_FOLDER } from "@/lib/storage/images";
-import type { AboutContent, FeaturedContent, HeroContent, OrderingContent } from "@/types/content";
+import type { AboutContent, AnnouncementContent, FeaturedContent, HeroContent, OrderingContent } from "@/types/content";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -67,6 +67,32 @@ export async function saveHero(input: Record<string, unknown>): Promise<ActionRe
   if (!validLinkTarget(hero.ctaHref)) errors.ctaHref = "Use a site path like /collection, an anchor like #about, or an https:// link.";
   if (Object.keys(errors).length) return fail("Some fields need attention.", errors);
   return run(() => updateHomepage((current) => ({ ...current, hero })), "Hero saved.", [CACHE_TAGS.homepage]);
+}
+
+/**
+ * Homepage announcement (between the hero and the designs). Copy only: no
+ * timer, deadline or price logic. Text is kept while the section or its
+ * button is hidden, and is required only for what is shown.
+ */
+export async function saveAnnouncement(input: Record<string, unknown>): Promise<ActionResult> {
+  const cta = (typeof input.cta === "object" && input.cta !== null ? input.cta : {}) as Record<string, unknown>;
+  const announcement: AnnouncementContent = {
+    visible: input.visible === true,
+    eyebrow: text(input.eyebrow, 40),
+    headline: text(input.headline, 60),
+    text: text(input.text, 200),
+    cta: { visible: cta.visible === true, label: text(cta.label, 40), href: text(cta.href, 200) },
+  };
+  const errors: FieldErrors = {};
+  if (announcement.visible && !announcement.headline) errors.announcementHeadline = "Enter a headline, or turn the announcement off.";
+  if (announcement.cta.visible) {
+    if (!announcement.cta.label) errors.announcementCtaLabel = "Add the button label, or turn the button off.";
+    if (!validLinkTarget(announcement.cta.href)) errors.announcementCtaHref = "Use a site path like /collection, an anchor like #about, or an https:// link.";
+  } else if (announcement.cta.href && !validLinkTarget(announcement.cta.href)) {
+    errors.announcementCtaHref = "Use a site path like /collection, an anchor like #about, or an https:// link.";
+  }
+  if (Object.keys(errors).length) return fail("Some fields need attention.", errors);
+  return run(() => updateHomepage((current) => ({ ...current, announcement })), "Announcement saved.", [CACHE_TAGS.homepage]);
 }
 
 export async function saveFeatured(input: Record<string, unknown>): Promise<ActionResult> {

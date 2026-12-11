@@ -16,7 +16,7 @@ export function formatPrice(amount: number, currency: CurrencyCode = "INR") {
   return formatter.format(amount);
 }
 
-/** Summarises an ordered size list, e.g. ["S","M","L","XL","XXL"] → "S–XXL". */
+/** Summarises an ordered size list, e.g. ["S","M","L","XL","XXL","XXXL"] → "S–XXXL". */
 export function formatSizeRange(sizes: ProductSize[]) {
   if (sizes.length === 0) return "";
   if (sizes.length === 1) return sizes[0];

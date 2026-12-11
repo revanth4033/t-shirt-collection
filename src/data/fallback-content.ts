@@ -16,12 +16,22 @@ export const fallbackSiteSettings: SiteSettings = {
   instagramUrl: "https://www.instagram.com/",
   defaultCurrency: "INR",
   defaultPrice: 699,
-  defaultSizes: ["S", "M", "L", "XL", "XXL"],
+  defaultSizes: ["S", "M", "L", "XL", "XXL", "XXXL"],
   defaultColour: "Black",
   footerDescription:
     "A limited run of original T-shirt designs. Every piece is ordered directly over WhatsApp.",
   copyrightText:
     "© 2026 The Doomsday Drop. Independent fan merchandise, not affiliated with Marvel or Disney.",
+  deliveryNote: { visible: true, text: "Delivery charges will apply." },
+  deliveryInfo: {
+    visible: true,
+    heading: "Delivery Information",
+    headline: "Fast delivery. Across India.",
+    rows: [
+      { label: "Hyderabad", description: "Delivery within 1 day." },
+      { label: "Rest of India", description: "Dispatch within 1 day." },
+    ],
+  },
 };
 
 export const fallbackHomepageContent: HomepageContent = {
@@ -33,6 +43,13 @@ export const fallbackHomepageContent: HomepageContent = {
     ctaLabel: "Explore the collection",
     ctaHref: "/collection",
     backgroundImage: null,
+  },
+  announcement: {
+    visible: true,
+    eyebrow: "Limited collection",
+    headline: "The drop won't wait.",
+    text: "Limited collection. Your favourite design might not be here forever. Get yours while it's available.",
+    cta: { visible: true, label: "Explore the collection", href: "/collection" },
   },
   featured: {
     heading: "The designs",
@@ -58,7 +75,7 @@ export const fallbackHomepageContent: HomepageContent = {
       },
       {
         title: "Choose your design and size",
-        description: "Every tee is black and comes in S, M, L, XL and XXL.",
+        description: "Every tee is black and comes in S, M, L, XL, XXL and XXXL.",
       },
       {
         title: "Message us on WhatsApp",

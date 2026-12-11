@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { ArrowLeft, ExternalLink, Pencil } from "lucide-react";
 
 import { buttonClass, LoadError, Notice } from "@/components/admin/ui";
+import { DeliveryNote } from "@/components/products/delivery";
 import { OrderPanel } from "@/components/products/order-panel";
+import { OrderingNotes } from "@/components/products/ordering-notes";
 import { ProductGallery } from "@/components/products/product-gallery";
 import { attempt } from "@/lib/admin/db";
 import { getProduct } from "@/lib/admin/products";
@@ -72,6 +74,7 @@ async function Preview({ params }: Pick<PageProps<"/admin/products/[id]/preview"
             <h1 className="mt-3 font-condensed text-display-md break-words text-bone">{product.name}</h1>
             <p className="mt-4 text-bone/85">{product.shortDescription}</p>
             <p className="mt-5 font-condensed text-display-md text-bone">{price}</p>
+            <DeliveryNote note={settings.deliveryNote} />
           </div>
           <div className="border-t border-line pt-6">
             <OrderPanel
@@ -100,6 +103,9 @@ async function Preview({ params }: Pick<PageProps<"/admin/products/[id]/preview"
               <p className="mt-2 text-bone/85">{product.description}</p>
             </div>
           ) : null}
+          <div className="border-t border-line pt-5">
+            <OrderingNotes deliveryInfo={settings.deliveryInfo} />
+          </div>
         </div>
       </div>
     </div>

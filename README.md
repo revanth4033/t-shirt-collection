@@ -24,8 +24,8 @@ Other scripts: `npm run lint`, `npx tsc --noEmit`, `npm run build && npm start`.
 | `/admin/products` | Product list with search, filters, publish, feature, preview, delete |
 | `/admin/products/new`, `/admin/products/[id]/edit` | Product form with image uploads |
 | `/admin/products/[id]/preview` | Product rendered with the website's components (drafts too) |
-| `/admin/content` | Homepage content: hero, featured, about, ordering steps, footer |
-| `/admin/settings` | WhatsApp, Instagram, product defaults, website information |
+| `/admin/content` | Homepage content: hero, announcement, featured, about, ordering steps, footer |
+| `/admin/settings` | WhatsApp, Instagram, product defaults, delivery note and box, website information |
 | `POST /admin/logout` | Sign out |
 
 ## Admin access

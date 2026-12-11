@@ -1,5 +1,12 @@
 import { imageUrl } from "@/lib/storage/images";
-import { ALL_SIZES, type CurrencyCode, type Product, type ProductImage, type ProductSize } from "@/types/product";
+import {
+  ALL_SIZES,
+  LEGACY_SIZE_ALIASES,
+  type CurrencyCode,
+  type Product,
+  type ProductImage,
+  type ProductSize,
+} from "@/types/product";
 
 /** A row of public.products as returned by Supabase. */
 export interface ProductRow {
@@ -51,8 +58,15 @@ export interface AdminProduct {
   updatedAt: string;
 }
 
-export function toSizes(values: string[]): ProductSize[] {
-  return ALL_SIZES.filter((size) => values.includes(size));
+/**
+ * Known sizes from any list (stored values or form input), in display order,
+ * without duplicates. Legacy names map to the current size ("3XL" → "XXXL");
+ * anything else unknown is dropped. Non-arrays give an empty list.
+ */
+export function toSizes(values: unknown): ProductSize[] {
+  if (!Array.isArray(values)) return [];
+  const given = new Set(values.map((value) => (typeof value === "string" ? (LEGACY_SIZE_ALIASES[value] ?? value) : value)));
+  return ALL_SIZES.filter((size) => given.has(size));
 }
 
 export function mapProductRow(row: ProductRow): AdminProduct {

@@ -4,9 +4,16 @@
  * camelCase here and will be mapped from snake_case columns in Phase 05.
  */
 
-/** Every size the CMS can offer, in display order. */
-export const ALL_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"] as const;
+/** Every size the CMS can offer, in display order. Default set: S to XXXL; XS is an optional extra. */
+export const ALL_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"] as const;
 export type ProductSize = (typeof ALL_SIZES)[number];
+
+/**
+ * Earlier names for a size, read as the current one. "3XL" was the original
+ * value for XXXL, so a record stored before the rename still shows XXXL
+ * (and is saved back as XXXL), never as a second, duplicate size.
+ */
+export const LEGACY_SIZE_ALIASES: Readonly<Record<string, ProductSize>> = { "3XL": "XXXL" };
 
 export type CurrencyCode = "INR";
 

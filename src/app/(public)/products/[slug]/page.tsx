@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { DeliveryNote } from "@/components/products/delivery";
 import { OrderPanel } from "@/components/products/order-panel";
+import { OrderingNotes } from "@/components/products/ordering-notes";
 import { ProductGallery } from "@/components/products/product-gallery";
 import { ProductGrid } from "@/components/products/product-grid";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
@@ -117,6 +119,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
                   {price}
                   <span className="sr-only"> ({product.currency})</span>
                 </p>
+                <DeliveryNote note={settings.deliveryNote} />
               </header>
 
               <div className="lg:mt-10 lg:border-t lg:border-line lg:pt-8">
@@ -148,16 +151,7 @@ async function ProductDetail({ params }: Pick<PageProps<"/products/[slug]">, "pa
                     </h2>
                     <p className="mt-2 max-w-copy text-bone/85">{product.description}</p>
                   </section>
-                  <section aria-labelledby="ordering-notes">
-                    <h2 id="ordering-notes" className="text-sm text-ash">
-                      How ordering works
-                    </h2>
-                    <p className="mt-2 max-w-copy text-bone/85">
-                      Choose your size and message us on WhatsApp with this design. We confirm
-                      the order and delivery with you directly in the chat. There is no online
-                      checkout.
-                    </p>
-                  </section>
+                  <OrderingNotes deliveryInfo={settings.deliveryInfo} />
                 </div>
               </div>
             </div>

@@ -200,7 +200,7 @@ export function ProductForm({ mode, initial, notice }: ProductFormProps) {
             <p className="mt-1.5 text-sm text-danger-soft">{errors.sizes}</p>
           ) : (
             <p className="mt-1.5 text-xs text-ash">
-              New products start with the default sizes from Website settings. XS and 3XL are optional extras.
+              New products start with the default sizes from Website settings. XS is an optional extra.
             </p>
           )}
         </fieldset>

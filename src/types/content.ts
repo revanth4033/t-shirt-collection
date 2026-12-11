@@ -17,6 +17,43 @@ export interface SiteSettings {
   defaultColour: string;
   copyrightText: string;
   footerDescription: string;
+  /** Product pages: the line under the price. */
+  deliveryNote: DeliveryNoteSettings;
+  /** Product pages: the box inside "How ordering works". */
+  deliveryInfo: DeliveryInfoSettings;
+}
+
+export interface DeliveryNoteSettings {
+  visible: boolean;
+  text: string;
+}
+
+export interface DeliveryInfoRow {
+  /** Where, e.g. "Hyderabad". */
+  label: string;
+  /** What to expect there, e.g. "Delivery within 1 day." */
+  description: string;
+}
+
+export interface DeliveryInfoSettings {
+  visible: boolean;
+  heading: string;
+  headline: string;
+  /** Exactly two rows. */
+  rows: [DeliveryInfoRow, DeliveryInfoRow];
+}
+
+/**
+ * Homepage announcement between the hero and the designs: copy only. It has
+ * no timer, deadline or schedule, and never changes prices.
+ */
+export interface AnnouncementContent {
+  visible: boolean;
+  eyebrow: string;
+  headline: string;
+  text: string;
+  /** Optional button. Hiding it keeps the label and destination for later. */
+  cta: { visible: boolean; label: string; href: string };
 }
 
 export interface HeroContent {
@@ -57,6 +94,7 @@ export interface OrderingContent {
 /** Structured homepage content (PRD §9). */
 export interface HomepageContent {
   hero: HeroContent;
+  announcement: AnnouncementContent;
   featured: FeaturedContent;
   about: AboutContent;
   ordering: OrderingContent;

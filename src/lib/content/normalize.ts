@@ -1,6 +1,14 @@
 import { fallbackHomepageContent, fallbackSiteSettings } from "@/data/fallback-content";
 import { toSizes } from "@/lib/db/products";
-import type { HomepageContent, OrderStep, SiteSettings } from "@/types/content";
+import type {
+  AnnouncementContent,
+  DeliveryInfoRow,
+  DeliveryInfoSettings,
+  DeliveryNoteSettings,
+  HomepageContent,
+  OrderStep,
+  SiteSettings,
+} from "@/types/content";
 
 /**
  * Settings and homepage content are stored as JSON documents. These read them
@@ -16,6 +24,43 @@ const strOrNull = (value: unknown, fallback: string | null) =>
   typeof value === "string" && value.trim() ? value : value === null ? null : fallback;
 const strList = (value: unknown, fallback: string[]) =>
   Array.isArray(value) && value.every((item) => typeof item === "string") ? (value as string[]) : fallback;
+const bool = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
+const obj = (value: unknown): Json => (isObject(value) ? value : {});
+
+function normalizeDeliveryNote(raw: unknown): DeliveryNoteSettings {
+  const d = fallbackSiteSettings.deliveryNote;
+  const v = obj(raw);
+  return { visible: bool(v.visible, d.visible), text: str(v.text, d.text) };
+}
+
+function normalizeDeliveryInfo(raw: unknown): DeliveryInfoSettings {
+  const d = fallbackSiteSettings.deliveryInfo;
+  const v = obj(raw);
+  const rows = Array.isArray(v.rows) ? v.rows : [];
+  const row = (index: 0 | 1): DeliveryInfoRow => {
+    const r = obj(rows[index]);
+    return { label: str(r.label, d.rows[index].label), description: str(r.description, d.rows[index].description) };
+  };
+  return {
+    visible: bool(v.visible, d.visible),
+    heading: str(v.heading, d.heading),
+    headline: str(v.headline, d.headline),
+    rows: [row(0), row(1)],
+  };
+}
+
+function normalizeAnnouncement(raw: unknown): AnnouncementContent {
+  const d = fallbackHomepageContent.announcement;
+  const v = obj(raw);
+  const cta = obj(v.cta);
+  return {
+    visible: bool(v.visible, d.visible),
+    eyebrow: str(v.eyebrow, d.eyebrow),
+    headline: str(v.headline, d.headline),
+    text: str(v.text, d.text),
+    cta: { visible: bool(cta.visible, d.cta.visible), label: str(cta.label, d.cta.label), href: str(cta.href, d.cta.href) },
+  };
+}
 
 export function normalizeSiteSettings(raw: unknown): SiteSettings {
   const d = fallbackSiteSettings;
@@ -34,6 +79,8 @@ export function normalizeSiteSettings(raw: unknown): SiteSettings {
     defaultColour: str(v.defaultColour, d.defaultColour),
     copyrightText: str(v.copyrightText, d.copyrightText),
     footerDescription: str(v.footerDescription, d.footerDescription),
+    deliveryNote: normalizeDeliveryNote(v.deliveryNote),
+    deliveryInfo: normalizeDeliveryInfo(v.deliveryInfo),
   };
 }
 
@@ -59,6 +106,7 @@ export function normalizeHomepageContent(raw: unknown): HomepageContent {
       ctaHref: str(hero.ctaHref, d.hero.ctaHref),
       backgroundImage: strOrNull(hero.backgroundImage, d.hero.backgroundImage),
     },
+    announcement: normalizeAnnouncement(v.announcement),
     featured: {
       heading: str(featured.heading, d.featured.heading),
       description: str(featured.description, d.featured.description),

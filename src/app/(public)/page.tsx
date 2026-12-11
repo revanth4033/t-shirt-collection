@@ -1,3 +1,4 @@
+import { DropAnnouncement } from "@/components/home/drop-announcement";
 import { DropIntro } from "@/components/home/drop-intro";
 import { FeaturedCollection } from "@/components/home/featured-collection";
 import type { HeroFact } from "@/components/home/hero";
@@ -49,6 +50,10 @@ export default async function HomePage() {
   return (
     <>
       <HeroRenderer content={hero} facts={facts} experience={heroExperience} />
+      {/* Outside HeroRenderer, so it shows with either hero variant. */}
+      {content.announcement.visible && content.announcement.headline.trim() ? (
+        <DropAnnouncement content={content.announcement} />
+      ) : null}
       <FeaturedCollection content={content.featured} products={featured} totalPublished={published.length} />
       <DropIntro content={content.about} artwork={aboutImage} />
       <HowToOrder content={content.ordering} />

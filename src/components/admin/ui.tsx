@@ -120,6 +120,38 @@ export function Notice({ tone, children }: { tone: "success" | "error" | "info";
   );
 }
 
+/**
+ * On/off switch (a native checkbox with role="switch"). Same look as the
+ * Hero Experience editor's switches. Use it inside a Client Component.
+ */
+export function Toggle({
+  label,
+  checked,
+  onChange,
+  description,
+  name,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  description?: string;
+  name?: string;
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3">
+      <input type="checkbox" role="switch" name={name} className="peer sr-only" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span
+        aria-hidden
+        className="relative mt-0.5 h-5 w-9 shrink-0 border border-line-strong bg-void transition-colors peer-checked:border-signal peer-checked:bg-signal peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-signal after:absolute after:top-0.5 after:left-0.5 after:size-3.5 after:bg-ash after:transition-transform peer-checked:after:translate-x-4 peer-checked:after:bg-void"
+      />
+      <span>
+        <span className="text-sm font-medium text-bone">{label}</span>
+        {description ? <span className="mt-0.5 block text-xs text-ash">{description}</span> : null}
+      </span>
+    </label>
+  );
+}
+
 export function StatusBadge({ published }: { published: boolean }) {
   return published ? (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-bone">

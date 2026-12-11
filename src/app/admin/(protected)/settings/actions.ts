@@ -4,10 +4,10 @@ import { revalidatePath, updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 
 import { CmsDataError } from "@/lib/admin/db";
+import { toSizes } from "@/lib/db/products";
 import { CACHE_TAGS } from "@/lib/data/cache-tags";
 import { updateSiteSettings } from "@/lib/admin/settings-write";
 import { fail, normalizeWhatsApp, parsePrice, text, validHttpsUrl, type ActionResult, type FieldErrors } from "@/lib/admin/validation";
-import { ALL_SIZES } from "@/types/product";
 
 async function run(task: () => Promise<void>, success: string): Promise<ActionResult> {
   try {
@@ -34,7 +34,7 @@ export async function saveContactSettings(input: Record<string, unknown>): Promi
 
 export async function saveProductDefaults(input: Record<string, unknown>): Promise<ActionResult> {
   const price = parsePrice(input.defaultPrice);
-  const sizes = ALL_SIZES.filter((size) => Array.isArray(input.defaultSizes) && input.defaultSizes.includes(size));
+  const sizes = toSizes(input.defaultSizes);
   const colour = text(input.defaultColour, 40);
   const errors: FieldErrors = {};
   if (price === null) errors.defaultPrice = "Enter a price in rupees, like 699.";
@@ -45,6 +45,42 @@ export async function saveProductDefaults(input: Record<string, unknown>): Promi
   return run(
     () => updateSiteSettings((current) => ({ ...current, defaultPrice: price, defaultSizes: sizes, defaultColour: colour, defaultCurrency: "INR" })),
     "Product defaults saved. They apply to new products.",
+  );
+}
+
+/** Product pages: the line under the price. */
+export async function saveDeliveryNote(input: Record<string, unknown>): Promise<ActionResult> {
+  const visible = input.visible === true;
+  const note = text(input.text, 120);
+  if (visible && !note) return fail("Some fields need attention.", { deliveryNoteText: "Enter the note, or turn it off." });
+  return run(() => updateSiteSettings((current) => ({ ...current, deliveryNote: { visible, text: note } })), "Delivery charges note saved.");
+}
+
+/** Product pages: the delivery box inside "How ordering works". Exactly two rows. */
+export async function saveDeliveryInfo(input: Record<string, unknown>): Promise<ActionResult> {
+  const visible = input.visible === true;
+  const heading = text(input.heading, 40);
+  const headline = text(input.headline, 60);
+  const rawRows = Array.isArray(input.rows) ? input.rows : [];
+  const row = (index: 0 | 1) => {
+    const r = (rawRows[index] ?? {}) as Record<string, unknown>;
+    return { label: text(r.label, 40), description: text(r.description, 80) };
+  };
+  const rows: [ReturnType<typeof row>, ReturnType<typeof row>] = [row(0), row(1)];
+
+  const errors: FieldErrors = {};
+  if (visible) {
+    if (!heading) errors.deliveryHeading = "Enter a heading, or turn the box off.";
+    if (!headline) errors.deliveryHeadline = "Enter a headline, or turn the box off.";
+    rows.forEach((r, index) => {
+      if (!r.label) errors[`deliveryRow${index}Label`] = "Enter a place.";
+      if (!r.description) errors[`deliveryRow${index}Description`] = "Enter what to expect there.";
+    });
+  }
+  if (Object.keys(errors).length) return fail("Some fields need attention.", errors);
+  return run(
+    () => updateSiteSettings((current) => ({ ...current, deliveryInfo: { visible, heading, headline, rows } })),
+    "Delivery information saved.",
   );
 }
 

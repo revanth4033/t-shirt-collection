@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
 
-import { saveAbout, saveFeatured, saveFooter, saveHero, saveOrdering } from "@/app/admin/(protected)/content/actions";
+import { saveAbout, saveAnnouncement, saveFeatured, saveFooter, saveHero, saveOrdering } from "@/app/admin/(protected)/content/actions";
 import { SITE_FOLDER } from "@/lib/storage/images";
 import { discardImage } from "@/lib/storage/upload";
 import type { HomepageContent, OrderStep, SiteSettings } from "@/types/content";
 
 import { ImageField } from "./image-field";
-import { buttonClass, describedBy, Field, inputClass, Notice, Panel } from "./ui";
+import { buttonClass, describedBy, Field, inputClass, Notice, Panel, Toggle } from "./ui";
 import { changedFieldName, useSave, type SaveResult } from "./use-save";
 
 export interface FeaturedOption {
@@ -106,6 +106,55 @@ function HeroSection({ initial }: { initial: HomepageContent["hero"] }) {
             error={errors.backgroundImage}
             onDiscard={discardImage}
           />
+        </div>
+      </Panel>
+    </SectionForm>
+  );
+}
+
+function AnnouncementSection({ initial }: { initial: HomepageContent["announcement"] }) {
+  const [visible, setVisible] = useState(initial.visible);
+  const [eyebrow, setEyebrow] = useState(initial.eyebrow);
+  const [headline, setHeadline] = useState(initial.headline);
+  const [text, setText] = useState(initial.text);
+  const [ctaVisible, setCtaVisible] = useState(initial.cta.visible);
+  const [ctaLabel, setCtaLabel] = useState(initial.cta.label);
+  const [ctaHref, setCtaHref] = useState(initial.cta.href);
+  const { pending, result, save, errors, clearError } = useSave(saveAnnouncement);
+
+  return (
+    <SectionForm
+      onFieldChange={clearError}
+      onSubmit={() => save({ visible, eyebrow, headline, text, cta: { visible: ctaVisible, label: ctaLabel, href: ctaHref } })}
+    >
+      <Panel
+        id="announcement"
+        title="Announcement"
+        description="A short message right after the hero, before the designs. Shown with either hero. Words only: no timer or deadline."
+        footer={<SaveRow pending={pending} result={result} label="Save announcement" />}
+      >
+        <Toggle label="Show the announcement" checked={visible} onChange={setVisible} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Small label above the headline" htmlFor="announcement-eyebrow" hint="Optional.">
+            <input id="announcement-eyebrow" className={inputClass} value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} maxLength={40} aria-describedby="announcement-eyebrow-hint" />
+          </Field>
+          <Field label="Headline" htmlFor="announcement-headline" error={errors.announcementHeadline}>
+            <input id="announcement-headline" name="announcementHeadline" className={inputClass} value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={60} {...describedBy("announcement-headline", errors.announcementHeadline)} />
+          </Field>
+        </div>
+        <Field label="Supporting text" htmlFor="announcement-text" hint="One or two short sentences. Optional.">
+          <textarea id="announcement-text" rows={2} className={inputClass} value={text} onChange={(e) => setText(e.target.value)} maxLength={200} aria-describedby="announcement-text-hint" />
+        </Field>
+        <div className="space-y-5 border-t border-line pt-5">
+          <Toggle label="Show a button" checked={ctaVisible} onChange={setCtaVisible} />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Button label" htmlFor="announcement-cta-label" error={errors.announcementCtaLabel}>
+              <input id="announcement-cta-label" name="announcementCtaLabel" className={inputClass} value={ctaLabel} onChange={(e) => setCtaLabel(e.target.value)} maxLength={40} {...describedBy("announcement-cta-label", errors.announcementCtaLabel)} />
+            </Field>
+            <Field label="Button destination" htmlFor="announcement-cta-href" error={errors.announcementCtaHref} hint="A page like /collection, an anchor like #about, or an https:// link.">
+              <input id="announcement-cta-href" name="announcementCtaHref" className={inputClass} value={ctaHref} onChange={(e) => setCtaHref(e.target.value)} maxLength={200} {...describedBy("announcement-cta-href", errors.announcementCtaHref, true)} />
+            </Field>
+          </div>
         </div>
       </Panel>
     </SectionForm>
@@ -317,6 +366,7 @@ export function ContentEditor({ content, settings, products }: { content: Homepa
   return (
     <div className="space-y-6">
       <HeroSection initial={content.hero} />
+      <AnnouncementSection initial={content.announcement} />
       <FeaturedSection initial={content.featured} products={products} />
       <AboutSection initial={content.about} />
       <OrderingSection initial={content.ordering} />

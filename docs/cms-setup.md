@@ -47,8 +47,8 @@ Sign in at http://localhost:3000/admin.
 | `/admin/products` | Search, filter, publish/unpublish, feature, preview and delete |
 | `/admin/products/new`, `/admin/products/<id>/edit` | Full product form with image uploads |
 | `/admin/products/<id>/preview` | The product rendered with the website's own components (works for drafts) |
-| `/admin/content` | Hero, featured designs, about, ordering steps, footer |
-| `/admin/settings` | WhatsApp, Instagram, product defaults, website title and description |
+| `/admin/content` | Hero, announcement, featured designs, about, ordering steps, footer |
+| `/admin/settings` | WhatsApp, Instagram, product defaults, delivery note and delivery box, website title and description |
 | `/admin/hero` | Hero Experience: which homepage hero is live, and the Doomsday hero's videos, poster, logo, text, countdown and framing (see below) |
 
 The public website reads these tables directly; changes appear on the next page load (see "How public pages stay up to date").
@@ -68,7 +68,25 @@ The public website reads these tables directly; changes appear on the next page 
 
 ## Product sizes
 
-The default sizes are **S, M, L, XL, XXL** (Website settings → Product defaults, also the database column default). New products start with them. XS and 3XL are optional extras an administrator can tick for an individual product or add to the defaults.
+The default sizes are **S, M, L, XL, XXL, XXXL** (Website settings → Product defaults, also the database column default). New products start with them. XS is an optional extra an administrator can tick for an individual product or add to the defaults.
+
+XXXL was originally stored as `3XL`. The app reads any stored `3XL` as XXXL (and saves it back as XXXL), so the two never appear side by side. The Phase 08 migration renames stored values (below).
+
+## Phase 08: XXXL, announcement and delivery details
+
+**Run once, after deploying the Phase 08 code:** `supabase/migrations/20261211120000_phase08_xxxl_size.sql` in the SQL Editor. It adds XXXL to every product (drafts included) and to the default sizes, renames any `3XL`, sets the column default, and updates the homepage ordering step "comes in S, M, L, XL and XXL." if that original sentence is still there. Nothing else changes, and every `updated_at` is kept. It is safe to run again. Read-only check queries are at the end of the file. Deploy the code first: older code drops `XXXL` when it reads or saves sizes.
+
+SQL changes skip the CMS's cache refresh, so afterwards either redeploy, or save **Website settings → Product defaults**, **Homepage content → How to order** and any one product once (without changing anything). Otherwise pages pick up the change within the hour.
+
+**New CMS settings** (no new tables or keys; stored in the existing JSON documents, with defaults used until first saved):
+
+| Setting | Where to edit | Stored in | Shown |
+|---|---|---|---|
+| Announcement: show/hide, small label, headline, supporting text, optional button (show/hide, label, destination) | Homepage content → Announcement | `site_settings.homepage` → `announcement` | Homepage, between the hero (either version) and the designs. Copy only: no timer, deadline or price logic. |
+| Delivery charges note: show/hide, text | Website settings → Delivery charges note | `site_settings.site` → `deliveryNote` | Product pages and the admin product preview, under the price |
+| Delivery information: show/hide, heading, headline, exactly two place/details rows | Website settings → Delivery information | `site_settings.site` → `deliveryInfo` | Product pages and the admin product preview, inside "How ordering works" |
+
+Saving the announcement refreshes the `homepage` cache tag; saving either delivery setting refreshes `site-settings`. The WhatsApp order message is unchanged and never mentions delivery charges.
 
 ## Known follow-ups
 

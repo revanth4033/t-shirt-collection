@@ -6,9 +6,9 @@ import { unstable_rethrow } from "next/navigation";
 import { CmsDataError, describeDbError, getAdminClient } from "@/lib/admin/db";
 import { CACHE_TAGS } from "@/lib/data/cache-tags";
 import { allowedImageValue, fail, parsePrice, text, type ActionResult, type FieldErrors } from "@/lib/admin/validation";
+import { toSizes } from "@/lib/db/products";
 import { PRODUCT_CODE_PATTERN, SLUG_PATTERN } from "@/lib/slug";
 import { GALLERY_MAX_IMAGES, IMAGE_BUCKET, productFolder, storagePathsOf } from "@/lib/storage/images";
-import { ALL_SIZES } from "@/types/product";
 
 export interface ProductInput {
   id: string;
@@ -68,7 +68,7 @@ export async function saveProduct(input: ProductInput): Promise<SaveProductResul
   const description = text(input.description, 5000);
   const editorialLabel = text(input.editorialLabel, 40) || null;
   const price = parsePrice(input.price);
-  const sizes = ALL_SIZES.filter((size) => Array.isArray(input.sizes) && input.sizes.includes(size));
+  const sizes = toSizes(input.sizes);
   const colours = text(input.colours, 200)
     .split(",")
     .map((colour) => colour.trim())
