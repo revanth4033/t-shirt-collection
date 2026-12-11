@@ -5,6 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 
 import { fallbackCollection } from "@/data/fallback-content";
 import { normalizeHomepageContent, normalizeSiteSettings } from "@/lib/content/normalize";
+import { ACTIVE_COLLECTION_ORDER, COLLECTION_COLUMNS, mapCollectionRow, type CollectionRow } from "@/lib/db/collections";
 import { normalizeHeroExperience } from "@/lib/hero/normalize";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import type { Collection, HomepageContent, SiteSettings } from "@/types/content";
@@ -71,15 +72,13 @@ async function fetchActiveCollection(): Promise<Collection | null> {
 
   const { data, error } = await createPublicSupabaseClient()
     .from("collections")
-    .select("id, name, slug, description, is_active")
+    .select(COLLECTION_COLUMNS)
     .eq("is_active", true)
-    .order("created_at", { ascending: true })
+    .order(ACTIVE_COLLECTION_ORDER.column, { ascending: ACTIVE_COLLECTION_ORDER.ascending })
     .limit(1)
-    .maybeSingle<{ id: string; name: string; slug: string; description: string; is_active: boolean }>();
+    .maybeSingle<CollectionRow>();
   if (error) throw new Error("collections unavailable");
-  return data
-    ? { id: data.id, name: data.name, slug: data.slug, description: data.description || fallbackCollection.description, isActive: data.is_active }
-    : null;
+  return data ? mapCollectionRow(data) : null;
 }
 
 /** The active collection shown on /collection. */

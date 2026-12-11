@@ -17,7 +17,7 @@ Other scripts: `npm run lint`, `npx tsc --noEmit`, `npm run build && npm start`.
 | Route | Page |
 |---|---|
 | `/` | Homepage |
-| `/collection` | Every published design |
+| `/collection` | Every published design; the label, headline and description are edited in Homepage content → Collection page |
 | `/products/[slug]` | Product detail, prerendered for each published product |
 | `/admin` | Admin sign in |
 | `/admin/dashboard` | Admin overview: live product counts, recent updates, quick actions |

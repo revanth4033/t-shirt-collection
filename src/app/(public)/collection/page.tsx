@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 
 import { ProductGrid } from "@/components/products/product-grid";
+import { headlineFitEm } from "@/lib/collection-headline";
 import { getActiveCollection, getSiteSettings } from "@/lib/data/content";
 import { getPublishedProducts } from "@/lib/data/products";
 import { formatPrice, formatSizeRange } from "@/lib/format";
@@ -29,6 +31,9 @@ export default async function CollectionPage() {
     { label: "Sizes", value: formatSizeRange(settings.defaultSizes) },
     { label: "Colour", value: settings.defaultColour },
   ];
+  const [firstLine, secondLine] = collection.headline;
+  // Caps the type at what fits the column: unchanged for headlines that fit (see collection-headline.ts).
+  const headlineFit = { "--headline-fit": headlineFitEm(collection.headline).toFixed(4) } as CSSProperties;
 
   return (
     <>
@@ -47,16 +52,23 @@ export default async function CollectionPage() {
         </div>
 
         <div className="container-site grid gap-10 pt-16 pb-14 md:pt-24 lg:grid-cols-12 lg:items-end lg:gap-10 lg:pb-20">
-          <div className="lg:col-span-7">
+          <div className="@container lg:col-span-7">
             <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.3em] text-ash uppercase">
               <span aria-hidden className="size-1.5 bg-signal" />
               {collection.name}
             </p>
             <h1
               id="collection-title"
-              className="mt-8 font-condensed text-[clamp(4.5rem,13vw,12.5rem)] leading-[0.84] text-bone"
+              className="mt-8 font-condensed text-[length:min(clamp(4.5rem,13vw,12.5rem),calc(100cqi/var(--headline-fit,1)))] leading-[0.84] text-bone"
+              style={headlineFit}
             >
-              Every <span className="block pl-[0.6em]">design.</span>
+              {firstLine}
+              {secondLine ? (
+                <>
+                  {" "}
+                  <span className="block pl-[0.6em]">{secondLine}</span>
+                </>
+              ) : null}
             </h1>
           </div>
 

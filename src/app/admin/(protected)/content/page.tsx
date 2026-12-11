@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { ContentEditor } from "@/components/admin/content-editor";
 import { LoadError, Notice, PageHeader } from "@/components/admin/ui";
+import { getCollectionForAdmin } from "@/lib/admin/collection";
 import { attempt } from "@/lib/admin/db";
 import { listProducts } from "@/lib/admin/products";
 import { getHomepageForAdmin, getSiteSettingsForAdmin } from "@/lib/admin/settings";
@@ -14,7 +15,7 @@ export default function ContentPage() {
     <div className="max-w-5xl space-y-8">
       <PageHeader
         title="Homepage content"
-        description="Edit the words and images on the homepage. Each section saves on its own."
+        description="Edit the words and images on the homepage, and the words at the top of the collection page. Each section saves on its own."
       />
       <Suspense
         fallback={
@@ -29,11 +30,11 @@ export default function ContentPage() {
 
 async function Editor() {
   const loaded = await attempt(
-    () => Promise.all([getHomepageForAdmin(), getSiteSettingsForAdmin(), listProducts({})]),
+    () => Promise.all([getHomepageForAdmin(), getSiteSettingsForAdmin(), listProducts({}), getCollectionForAdmin()]),
     "Couldn't load homepage content.",
   );
   if (!loaded.ok) return <LoadError message={loaded.error} />;
-  const [{ content, saved }, { settings }, products] = loaded.data;
+  const [{ content, saved }, { settings }, products, collection] = loaded.data;
   return (
     <div className="space-y-6">
       {saved ? null : (
@@ -42,6 +43,7 @@ async function Editor() {
       <ContentEditor
         content={content}
         settings={settings}
+        collection={collection}
         products={products.map(({ id, name, productCode, isPublished, isFeatured }) => ({
           id,
           name,

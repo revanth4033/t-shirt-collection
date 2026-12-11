@@ -92,5 +92,6 @@ export const fallbackCollection: Collection = {
   slug: "doomsday-drop",
   description:
     "Every design is original artwork printed on a black tee. Open one to see the front, the back and the artwork up close, then message us on WhatsApp to order.",
+  headline: ["Every", "design."],
   isActive: true,
 };

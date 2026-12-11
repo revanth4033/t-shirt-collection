@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 
+import { updateActiveCollectionPage } from "@/lib/admin/collection";
 import { CmsDataError } from "@/lib/admin/db";
 import { setFeaturedProducts, updateHomepage, updateSiteSettings } from "@/lib/admin/settings-write";
 import {
@@ -15,6 +16,7 @@ import {
   type ActionResult,
   type FieldErrors,
 } from "@/lib/admin/validation";
+import { HEADLINE_MAX_LINE_LENGTH, HEADLINE_MAX_LINES, serializeHeadline } from "@/lib/collection-headline";
 import { CACHE_TAGS } from "@/lib/data/cache-tags";
 import { SITE_FOLDER } from "@/lib/storage/images";
 import type { AboutContent, AnnouncementContent, FeaturedContent, HeroContent, OrderingContent } from "@/types/content";
@@ -93,6 +95,34 @@ export async function saveAnnouncement(input: Record<string, unknown>): Promise<
   }
   if (Object.keys(errors).length) return fail("Some fields need attention.", errors);
   return run(() => updateHomepage((current) => ({ ...current, announcement })), "Announcement saved.", [CACHE_TAGS.homepage]);
+}
+
+/**
+ * The words at the top of /collection, saved together in the active collection
+ * row. Refreshes the collection page and its search and sharing description.
+ */
+export async function saveCollectionPage(input: Record<string, unknown>): Promise<ActionResult> {
+  const eyebrow = text(input.eyebrow, 40);
+  const description = text(input.description, 300);
+  const headline = (typeof input.headline === "string" ? input.headline : "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const errors: FieldErrors = {};
+  if (!eyebrow) errors.collectionEyebrow = "Enter the small label.";
+  if (!headline.length) errors.collectionHeadline = "Enter a headline.";
+  else if (headline.length > HEADLINE_MAX_LINES) errors.collectionHeadline = "Use one or two lines.";
+  else if (headline.some((line) => [...line].length > HEADLINE_MAX_LINE_LENGTH))
+    errors.collectionHeadline = `Keep each line to ${HEADLINE_MAX_LINE_LENGTH} characters or fewer.`;
+  if (!description) errors.collectionDescription = "Enter the description.";
+  if (Object.keys(errors).length) return fail("Some fields need attention.", errors);
+
+  return run(
+    () => updateActiveCollectionPage({ name: eyebrow, headline: serializeHeadline(headline), description }),
+    "Collection page saved.",
+    [CACHE_TAGS.collections],
+  );
 }
 
 export async function saveFeatured(input: Record<string, unknown>): Promise<ActionResult> {

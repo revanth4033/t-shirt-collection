@@ -47,7 +47,7 @@ Sign in at http://localhost:3000/admin.
 | `/admin/products` | Search, filter, publish/unpublish, feature, preview and delete |
 | `/admin/products/new`, `/admin/products/<id>/edit` | Full product form with image uploads |
 | `/admin/products/<id>/preview` | The product rendered with the website's own components (works for drafts) |
-| `/admin/content` | Hero, announcement, featured designs, about, ordering steps, footer |
+| `/admin/content` | Hero, announcement, featured designs, about, ordering steps, collection page, footer |
 | `/admin/settings` | WhatsApp, Instagram, product defaults, delivery note and delivery box, website title and description |
 | `/admin/hero` | Hero Experience: which homepage hero is live, and the Doomsday hero's videos, poster, logo, text, countdown and framing (see below) |
 
@@ -87,6 +87,20 @@ SQL changes skip the CMS's cache refresh, so afterwards either redeploy, or save
 | Delivery information: show/hide, heading, headline, exactly two place/details rows | Website settings → Delivery information | `site_settings.site` → `deliveryInfo` | Product pages and the admin product preview, inside "How ordering works" |
 
 Saving the announcement refreshes the `homepage` cache tag; saving either delivery setting refreshes `site-settings`. The WhatsApp order message is unchanged and never mentions delivery charges.
+
+## Phase 09: Collection page
+
+**Run once, BEFORE deploying the Phase 09 code:** `supabase/migrations/20261211180000_phase09_collection_headline.sql` in the SQL Editor. It adds `collections.headline` (empty by default, limited to 60 characters). No row, policy, grant or trigger changes, and every `updated_at` is kept. It is safe to run again. Read-only check queries are at the end of the file. Run it first because the new code reads the column: deployed without it, `/collection` shows the original copy and the admin panel can't load.
+
+**Homepage content → Collection page** edits the words at the top of `/collection`. All three are saved together in one update of the active collection row (the first active one by creation date, the same row the page shows). Its `id`, `slug` and `is_active` are never changed, and no row is created:
+
+| Field | Column | Notes |
+|---|---|---|
+| Small label | `collections.name` | Only on `/collection`. The header and footer name is `site_settings.site` → `collectionName`, a separate value. |
+| Headline | `collections.headline` | One or two lines (the second indented), up to 12 characters a line. About 7 show at full size on every screen; a longer line is set smaller so it never overflows. |
+| Description | `collections.description` | Also the page's search and social sharing description. |
+
+Empty values show the original copy. Saving refreshes the `collections` cache tag, so the page and its metadata update on the next request. Designs, price, sizes and colour on that page still come from the products and Website settings → Product defaults.
 
 ## Known follow-ups
 

@@ -103,8 +103,12 @@ export interface HomepageContent {
 /** A merchandise collection. Mirrors the planned `collections` table (PRD §11.2). */
 export interface Collection {
   id: string;
+  /** Shown as the small label above the /collection headline. Separate from SiteSettings.collectionName (header and footer). */
   name: string;
   slug: string;
+  /** The /collection intro paragraph, also its search and social sharing description. */
   description: string;
+  /** The /collection headline: one or two lines, the second shown indented. */
+  headline: string[];
   isActive: boolean;
 }

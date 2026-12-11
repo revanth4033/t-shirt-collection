@@ -3,10 +3,19 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2 } from "lucide-react";
 
-import { saveAbout, saveAnnouncement, saveFeatured, saveFooter, saveHero, saveOrdering } from "@/app/admin/(protected)/content/actions";
+import {
+  saveAbout,
+  saveAnnouncement,
+  saveCollectionPage,
+  saveFeatured,
+  saveFooter,
+  saveHero,
+  saveOrdering,
+} from "@/app/admin/(protected)/content/actions";
+import { HEADLINE_MAX_LINE_LENGTH } from "@/lib/collection-headline";
 import { SITE_FOLDER } from "@/lib/storage/images";
 import { discardImage } from "@/lib/storage/upload";
-import type { HomepageContent, OrderStep, SiteSettings } from "@/types/content";
+import type { Collection, HomepageContent, OrderStep, SiteSettings } from "@/types/content";
 
 import { ImageField } from "./image-field";
 import { buttonClass, describedBy, Field, inputClass, Notice, Panel, Toggle } from "./ui";
@@ -328,6 +337,60 @@ function OrderingSection({ initial }: { initial: HomepageContent["ordering"] }) 
   );
 }
 
+/** The words at the top of /collection. Saved in the active collection record, not the homepage document. */
+function CollectionPageSection({ initial }: { initial: Collection | null }) {
+  const [eyebrow, setEyebrow] = useState(initial?.name ?? "");
+  const [headline, setHeadline] = useState(initial?.headline.join("\n") ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const { pending, result, save, errors, clearError } = useSave(saveCollectionPage);
+  const panel = {
+    id: "collection-page",
+    title: "Collection page",
+    description: "The words at the top of /collection. Designs, price, sizes and colour there update on their own.",
+  };
+
+  if (!initial) {
+    return (
+      <Panel {...panel}>
+        <Notice tone="info">There&apos;s no active collection, so there&apos;s nothing to edit here.</Notice>
+      </Panel>
+    );
+  }
+
+  return (
+    <SectionForm onFieldChange={clearError} onSubmit={() => save({ eyebrow, headline, description })}>
+      <Panel {...panel} footer={<SaveRow pending={pending} result={result} label="Save collection page" />}>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field
+            label="Small label above the headline"
+            htmlFor="collection-eyebrow"
+            error={errors.collectionEyebrow}
+            hint="Only on this page. The name in the header and footer is set separately."
+          >
+            <input id="collection-eyebrow" name="collectionEyebrow" className={inputClass} value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} maxLength={40} {...describedBy("collection-eyebrow", errors.collectionEyebrow, true)} />
+          </Field>
+          <Field
+            label="Headline"
+            htmlFor="collection-headline"
+            error={errors.collectionHeadline}
+            hint={`One or two lines; the second is indented. Up to ${HEADLINE_MAX_LINE_LENGTH} characters a line. About 7 show at full size on every screen; longer lines are set smaller to fit.`}
+          >
+            <textarea id="collection-headline" name="collectionHeadline" rows={2} className={inputClass} value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={HEADLINE_MAX_LINE_LENGTH * 2 + 1} {...describedBy("collection-headline", errors.collectionHeadline, true)} />
+          </Field>
+        </div>
+        <Field
+          label="Description"
+          htmlFor="collection-description"
+          error={errors.collectionDescription}
+          hint="Also used when the page is shared or shows in search results. Under 160 characters reads best there."
+        >
+          <textarea id="collection-description" name="collectionDescription" rows={3} className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} {...describedBy("collection-description", errors.collectionDescription, true)} />
+        </Field>
+      </Panel>
+    </SectionForm>
+  );
+}
+
 function FooterSection({ initial }: { initial: SiteSettings }) {
   const [footerDescription, setFooterDescription] = useState(initial.footerDescription);
   const [instagramUrl, setInstagramUrl] = useState(initial.instagramUrl);
@@ -362,7 +425,17 @@ function FooterSection({ initial }: { initial: SiteSettings }) {
   );
 }
 
-export function ContentEditor({ content, settings, products }: { content: HomepageContent; settings: SiteSettings; products: FeaturedOption[] }) {
+export function ContentEditor({
+  content,
+  settings,
+  products,
+  collection,
+}: {
+  content: HomepageContent;
+  settings: SiteSettings;
+  products: FeaturedOption[];
+  collection: Collection | null;
+}) {
   return (
     <div className="space-y-6">
       <HeroSection initial={content.hero} />
@@ -370,6 +443,7 @@ export function ContentEditor({ content, settings, products }: { content: Homepa
       <FeaturedSection initial={content.featured} products={products} />
       <AboutSection initial={content.about} />
       <OrderingSection initial={content.ordering} />
+      <CollectionPageSection initial={collection} />
       <FooterSection initial={settings} />
     </div>
   );

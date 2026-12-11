@@ -30,7 +30,7 @@ export const adminNav: AdminNavItem[] = [
     href: "/admin/content",
     icon: PanelsTopLeft,
     available: true,
-    description: "Edit the hero, featured designs, about section, ordering steps and footer.",
+    description: "Edit the hero, announcement, featured designs, about section, ordering steps, collection page and footer.",
   },
   {
     label: "Hero Experience",
