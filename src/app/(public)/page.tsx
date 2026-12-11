@@ -30,7 +30,7 @@ export default async function HomePage() {
 
   const facts: HeroFact[] = [
     { label: "Designs", value: String(published.length) },
-    { label: "Price", value: formatPrice(settings.defaultPrice, settings.defaultCurrency) },
+    { label: "Starting price", value: formatPrice(settings.defaultPrice, settings.defaultCurrency) },
     { label: "Sizes", value: formatSizeRange(settings.defaultSizes) },
   ];
 

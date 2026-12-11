@@ -37,7 +37,7 @@ async function Preview() {
   // The same facts and call to action as the homepage.
   const facts: HeroFact[] = [
     { label: "Designs", value: String(published.length) },
-    { label: "Price", value: formatPrice(settings.defaultPrice, settings.defaultCurrency) },
+    { label: "Starting price", value: formatPrice(settings.defaultPrice, settings.defaultCurrency) },
     { label: "Sizes", value: formatSizeRange(settings.defaultSizes) },
   ];
   const hero = { ...content.hero, backgroundImage: content.hero.backgroundImage ? imageUrl(content.hero.backgroundImage) : null };

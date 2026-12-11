@@ -27,7 +27,7 @@ export default async function CollectionPage() {
 
   const facts = [
     { label: "Designs", value: String(products.length) },
-    { label: "Price", value: formatPrice(settings.defaultPrice, settings.defaultCurrency) },
+    { label: "Starting price", value: formatPrice(settings.defaultPrice, settings.defaultCurrency) },
     { label: "Sizes", value: formatSizeRange(settings.defaultSizes) },
     { label: "Colour", value: settings.defaultColour },
   ];
